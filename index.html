@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mazetti &amp; Tilp · Central de Ideias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Configuração pendente -->
+  <section id="screen-setup" class="center-screen" hidden>
+    <div class="card narrow">
+      <div class="brand-lg"><span class="logo">M&amp;T</span></div>
+      <h1>Falta configurar o Firebase</h1>
+      <p class="muted">Abra o arquivo <code>firebase-config.js</code> e cole os dados do seu projeto Firebase. O passo a passo está no arquivo <code>LEIAME.md</code>.</p>
+    </div>
+  </section>
+
+  <!-- Carregando -->
+  <section id="screen-loading" class="center-screen">
+    <div class="spinner"></div>
+  </section>
+
+  <!-- Login / cadastro -->
+  <section id="screen-auth" class="center-screen" hidden>
+    <div class="card narrow">
+      <div class="brand-lg"><span class="logo">M&amp;T</span>
+        <div><strong>Mazetti &amp; Tilp</strong><span class="muted">Central de Ideias</span></div>
+      </div>
+      <div class="tabs">
+        <button type="button" data-auth-mode="login" class="active">Entrar</button>
+        <button type="button" data-auth-mode="signup">Criar conta</button>
+      </div>
+      <form id="auth-form" autocomplete="on">
+        <label id="auth-name-row" hidden>Seu nome
+          <input id="auth-name" type="text" autocomplete="name" placeholder="Ex.: João Paulo">
+        </label>
+        <label>E-mail
+          <input id="auth-email" type="email" required autocomplete="email" placeholder="voce@email.com">
+        </label>
+        <label id="auth-pass-row">Senha
+          <input id="auth-pass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+        </label>
+        <p id="auth-error" class="form-msg"></p>
+        <button id="auth-submit" class="btn primary full" type="submit">Entrar</button>
+      </form>
+      <button type="button" class="link-btn" data-auth-mode="reset">Esqueci minha senha</button>
+    </div>
+  </section>
+
+  <!-- Sem convite -->
+  <section id="screen-blocked" class="center-screen" hidden>
+    <div class="card narrow">
+      <div class="brand-lg"><span class="logo">M&amp;T</span></div>
+      <h1>Acesso ainda não liberado</h1>
+      <p class="muted">O e-mail <strong id="blocked-email"></strong> ainda não foi convidado para a plataforma. Peça a um administrador para te convidar na aba <em>Equipe</em> e depois clique em “Tentar de novo”.</p>
+      <div class="row gap">
+        <button class="btn primary" data-action="retry">Tentar de novo</button>
+        <button class="btn" data-action="logout">Sair</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="screen-app" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="logo">M&amp;T</span>
+        <div><strong>Mazetti &amp; Tilp</strong><span class="muted">Central de Ideias</span></div>
+      </div>
+      <nav class="nav">
+        <button data-action="nav" data-view="ideias">💡 Ideias</button>
+        <button data-action="nav" data-view="tarefas">✅ Tarefas <span id="nav-task-count" class="pill" hidden></span></button>
+        <button data-action="nav" data-view="equipe">👥 Equipe</button>
+      </nav>
+      <div class="user-box">
+        <button class="user-chip" data-action="user-menu"><span class="avatar" id="me-avatar"></span><span id="me-name"></span> ▾</button>
+        <div id="user-menu" class="menu" hidden>
+          <button data-action="rename">Alterar meu nome</button>
+          <button data-action="logout">Sair</button>
+        </div>
+      </div>
+    </header>
+    <main id="view" class="container"></main>
+  </section>
+
+  <div id="idea-modal" class="backdrop" data-action="backdrop" hidden></div>
+  <div id="dialog" class="backdrop" data-action="backdrop" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

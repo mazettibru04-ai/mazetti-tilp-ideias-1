@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Regras do Storage (anexos) — cole em: Firebase Console → Storage → Regras
+// Só membros da equipe podem ver, enviar e apagar anexos. Limite: 10 MB por arquivo.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isMember() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/members/$(request.auth.uid));
+    }
+
+    match /ideas/{ideaId}/{fileName} {
+      allow read, delete: if isMember();
+      allow create: if isMember() && request.resource.size < 10 * 1024 * 1024;
+    }
+  }
+}
