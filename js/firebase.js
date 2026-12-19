@@ -7,7 +7,7 @@ import {
   updateProfile, sendPasswordResetEmail, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy,
+  getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy, limit,
   onSnapshot, serverTimestamp, arrayUnion, arrayRemove, increment, getDocs, writeBatch,
   runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -31,7 +31,7 @@ export {
   OWNER_EMAILS,
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile,
   sendPasswordResetEmail, signOut,
-  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy, onSnapshot,
+  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, orderBy, limit, onSnapshot,
   serverTimestamp, arrayUnion, arrayRemove, increment, getDocs, writeBatch, runTransaction, deleteField,
   ref, uploadBytesResumable, getDownloadURL, deleteObject
 };

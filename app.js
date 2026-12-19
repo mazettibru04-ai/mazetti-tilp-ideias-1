@@ -23,6 +23,7 @@ import gestao from "./js/modulos/gestao.js";
 import estoque from "./js/modulos/estoque.js";
 import equipe from "./js/modulos/equipe.js";
 import config, { applyTheme } from "./js/modulos/config.js";
+import { listenChat, unreadCount } from "./js/modulos/chat.js";
 
 // Áreas na ordem do menu lateral
 const MODULES = [painel, ideias, tarefas, clientes, reunioes, faturamento, gestao, estoque, equipe];
@@ -158,6 +159,7 @@ function startListeners() {
   listen("goals", collection(db, "goals"));
   listen("companyDocs", query(collection(db, "companyDocs"), orderBy("createdAt", "desc")));
   listen("assets", query(collection(db, "assets"), orderBy("name")));
+  S.unsubs.push(listenChat());
   S.unsubs.push(onSnapshot(doc(db, "rooms", "principal"), (s) => { S.room = s.exists() ? s.data() : { seats: {} }; scheduleRender(); }, errH));
   S.unsubs.push(onSnapshot(doc(db, "settings", "empresa"), (s) => { S.settings = s.exists() ? s.data() : {}; S.loaded.settings = true; scheduleRender(); }, errH));
 }
@@ -167,7 +169,7 @@ function stopListeners() {
   ALL[S.route.view]?.unmount?.();
   mountedKey = "";
   closeDialog();
-  for (const k of ["members", "invites", "ideas", "tasks", "clients", "products", "transactions", "meetings", "goals", "companyDocs", "assets"]) S[k] = [];
+  for (const k of ["members", "invites", "ideas", "tasks", "clients", "products", "transactions", "meetings", "goals", "companyDocs", "assets", "chat"]) S[k] = [];
   S.loaded = {};
 }
 
@@ -190,7 +192,9 @@ function updateBadges() {
   set("tarefas", S.tasks.filter((t) => !t.done && t.assigneeUid === uid()).length);
   set("faturamento", S.transactions.filter((t) => t.type === "receita" && isOverdue(t)).length, "bad");
   set("clientes", productAlerts(7).length, "warn");
-  set("reunioes", S.meetings.filter((m) => m.status === "agendada" && (m.start || "").slice(0, 10) === new Date().toLocaleDateString("sv-SE")).length);
+  const unread = unreadCount();
+  if (unread) set("reunioes", unread, "chat");
+  else set("reunioes", S.meetings.filter((m) => m.status === "agendada" && (m.start || "").slice(0, 10) === new Date().toLocaleDateString("sv-SE")).length);
 }
 function renderHeader() {
   if (!S.member) return;

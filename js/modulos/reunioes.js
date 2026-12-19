@@ -13,6 +13,7 @@ import {
 } from "../core.js";
 import { ensureJitsiRoom, mainRoomLink } from "./config.js";
 import { addHistory } from "./clientes.js";
+import { chatShell, renderChat } from "./chat.js";
 
 const SEATS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
 const STALE_MS = 3 * 60 * 1000;   // cadeira sem sinal por 3 min = livre
@@ -95,7 +96,10 @@ export default {
     </div>
     <div class="room-layout">
       <section class="card room-card"><div class="room" id="room"></div></section>
-      <aside class="card room-side" id="room-side"></aside>
+      <aside class="room-aside">
+        <div class="card room-side" id="room-side"></div>
+        ${chatShell()}
+      </aside>
     </div>
     <div class="grid-2col mt">
       <section class="card"><div class="sec-head"><h3>Próximas reuniões</h3></div><div id="meet-next"></div></section>
@@ -139,6 +143,7 @@ export default {
     const upcoming = S.meetings.filter((m) => m.status === "agendada" && (m.start || "") >= todayStr());
     const past = S.meetings.filter((m) => !upcoming.includes(m)).sort((a, b) => (b.start || "").localeCompare(a.start || "")).slice(0, 30);
     $("#meet-next").innerHTML = upcoming.length ? upcoming.map((m) => meetingCard(m, nowStr)).join("") : `<p class="muted small">Nenhuma reunião agendada.</p>`;
+    renderChat();
     $("#meet-past").innerHTML = past.length ? past.map((m) => meetingCard(m, nowStr)).join("") : `<p class="muted small">As reuniões realizadas aparecem aqui, com a ata.</p>`;
   },
 };

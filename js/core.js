@@ -12,7 +12,7 @@ export const S = {
   // dados em tempo real
   members: [], invites: [], ideas: [], tasks: [],
   clients: [], products: [], transactions: [], meetings: [],
-  goals: [], companyDocs: [], assets: [],
+  goals: [], companyDocs: [], assets: [], chat: [],
   room: { seats: {} }, settings: {},
   loaded: {},                 // quais coleções já chegaram pelo menos uma vez
   route: { view: "painel", id: null },
