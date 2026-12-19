@@ -1,8 +1,11 @@
 rules_version = '2';
 
-// Regras do Firestore — cole em: Firebase Console → Firestore Database → Regras
-// TROQUE os dois e-mails abaixo pelos e-mails dos sócios (em minúsculas),
-// os mesmos de OWNER_EMAILS no firebase-config.js.
+// =============================================================
+//  Regras do Firestore — Mazetti & Tilp (versão 2)
+//  Cole em: Firebase Console → Firestore Database → Regras → Publicar
+//  As regras da versão 1 continuam iguais; só foram ACRESCENTADAS as áreas novas.
+//  Só quem é membro da equipe lê ou escreve. Clientes não têm login.
+// =============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -10,7 +13,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
     function isOwnerEmail() {
-      return signedIn() && myEmail() in ['email-do-joao@exemplo.com', 'email-do-socio@exemplo.com'];
+      return signedIn() && myEmail() in ['joaopaulomazettinegrao@hotmail.com', 'wiliamtilp@gmail.com'];
     }
     function isMember() {
       return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
@@ -22,29 +25,27 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/invites/$(myEmail()));
     }
 
-    // Membros da equipe
+    // ---------- Versão 1 (sem mudanças) ----------
     match /members/{uid} {
       allow read: if isMember() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.email == myEmail()
         && ((isOwnerEmail() && request.resource.data.role == 'admin')
             || (isInvited() && request.resource.data.role == 'member'));
+      // cada um pode mudar o próprio nome e o próprio tema, mas não a própria função
       allow update: if isAdmin()
         || (signedIn() && request.auth.uid == uid && request.resource.data.role == resource.data.role);
       allow delete: if isAdmin() && request.auth.uid != uid;
     }
 
-    // Convites (o id do documento é o e-mail em minúsculas)
     match /invites/{email} {
       allow read: if isMember() || (signedIn() && myEmail() == email);
       allow create, delete: if isAdmin();
     }
 
-    // Ideias
     match /ideas/{ideaId} {
       allow read, create, update: if isMember();
       allow delete: if isAdmin() || (isMember() && resource.data.createdBy == request.auth.uid);
-
       match /comments/{commentId} {
         allow read, create: if isMember();
         allow update: if isMember() && resource.data.authorUid == request.auth.uid;
@@ -53,9 +54,26 @@ service cloud.firestore {
       }
     }
 
-    // Tarefas
     match /tasks/{taskId} {
       allow read, write: if isMember();
+    }
+
+    // ---------- Versão 2: áreas novas (toda a equipe pode usar) ----------
+    match /clients/{clientId} {
+      allow read, write: if isMember();
+      match /history/{id} { allow read, write: if isMember(); }
+      match /files/{id}   { allow read, write: if isMember(); }
+    }
+    match /products/{id}     { allow read, write: if isMember(); }
+    match /transactions/{id} { allow read, write: if isMember(); }
+    match /meetings/{id}     { allow read, write: if isMember(); }
+    match /rooms/{id}        { allow read, write: if isMember(); }
+    match /goals/{id}        { allow read, write: if isMember(); }
+    match /companyDocs/{id}  { allow read, write: if isMember(); }
+    match /settings/{id}     { allow read, write: if isMember(); }
+    match /assets/{assetId} {
+      allow read, write: if isMember();
+      match /moves/{id} { allow read, write: if isMember(); }
     }
   }
 }

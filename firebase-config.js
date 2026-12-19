@@ -16,5 +16,5 @@ export const firebaseConfig = {
 // Coloque os MESMOS e-mails no arquivo firestore.rules.
 export const OWNER_EMAILS = [
   "joaopaulomazettinegrao@hotmail.com",
-  "Wiliamtilp@gmail.com"
+  "wiliamtilp@gmail.com"
 ];

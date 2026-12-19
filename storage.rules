@@ -1,7 +1,11 @@
 rules_version = '2';
 
-// Regras do Storage (anexos) — cole em: Firebase Console → Storage → Regras
-// Só membros da equipe podem ver, enviar e apagar anexos. Limite: 10 MB por arquivo.
+// =============================================================
+//  Regras do Storage (anexos) — Mazetti & Tilp (versão 2)
+//  Cole em: Firebase Console → Storage → Regras → Publicar
+//  Só membros da equipe veem, enviam e apagam arquivos. Limite: 10 MB por arquivo.
+//  Pastas: ideas/, clients/, finance/, company/, assets/
+// =============================================================
 
 service firebase.storage {
   match /b/{bucket}/o {
@@ -10,9 +14,10 @@ service firebase.storage {
         && firestore.exists(/databases/(default)/documents/members/$(request.auth.uid));
     }
 
-    match /ideas/{ideaId}/{fileName} {
-      allow read, delete: if isMember();
-      allow create: if isMember() && request.resource.size < 10 * 1024 * 1024;
+    match /{area}/{allPaths=**} {
+      allow read, delete: if isMember() && area in ['ideas', 'clients', 'finance', 'company', 'assets'];
+      allow create, update: if isMember() && area in ['ideas', 'clients', 'finance', 'company', 'assets']
+        && request.resource.size < 10 * 1024 * 1024;
     }
   }
 }
